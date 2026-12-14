@@ -2,4 +2,6 @@
 .DS_Store
 __pycache__/
 review-result.json
+review-briefing.wav
+
 
