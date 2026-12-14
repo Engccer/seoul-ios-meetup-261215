@@ -252,7 +252,8 @@ a{color:#2f6ae0;}
   background:var(--paper-2);
   border-top:1px solid var(--rule);
 }
-.counter{color:var(--ink-mute);font-size:clamp(14px,1.7vmin,18px);}
+.pagejump{display:flex;align-items:center;gap:.4rem;color:var(--ink-soft);font-size:clamp(14px,1.7vmin,18px);}
+.pagejump input{width:4.2em;font:inherit;padding:.3rem .4rem;min-height:44px;border:2px solid var(--rule-strong);border-radius:10px;background:var(--paper-2);color:var(--ink);text-align:center;}
 
 /* ── 문서 모드 ────────────────────────────────────────────────
    같은 DOM을 CSS로만 펼친다. 내용을 두 벌로 만들지 않는다. */
@@ -413,9 +414,9 @@ body.doc .decknav,body.doc .progress-track{display:none;}
   <p class="eyebrow">Opening</p>
   <h2 class="deck-h2">Small tools for teachers, all in vanilla HTML</h2>
   <ul>
-    <li>Seats Arranger, a seating chart app for my classroom</li>
-    <li>PickMe, a random student picker I still use every day</li>
-    <li>Games for my English classes: Word Bomb, Grammar Potion Lab, Story Detective</li>
+    <li><a href="https://seats-arranger.vercel.app" target="_blank" rel="noopener">Seats Arranger</a>, a seating chart app for my classroom</li>
+    <li><a href="https://engccer.github.io/pickme/" target="_blank" rel="noopener">PickMe</a>, a random student picker I still use every day</li>
+    <li>Games for my English classes: <a href="https://engccer.github.io/word-bomb/" target="_blank" rel="noopener">Word Bomb</a>, <a href="https://engccer.github.io/grammar-potion/" target="_blank" rel="noopener">Grammar Potion Lab</a>, <a href="https://engccer.github.io/story-detective/" target="_blank" rel="noopener">Story Detective</a></li>
   </ul>
 </div>
 
@@ -697,7 +698,7 @@ body.doc .decknav,body.doc .progress-track{display:none;}
 
 <div class="decknav">
   <button type="button" id="prevBtn">Previous</button>
-  <span class="counter" id="counter"></span>
+  <span class="pagejump"><label for="pageSpin">Slide</label><input type="number" id="pageSpin" min="1" step="1" inputmode="numeric"><span id="pageTotal"></span></span>
   <button type="button" id="nextBtn">Next</button>
 </div>
 
@@ -717,7 +718,9 @@ body.doc .decknav,body.doc .progress-track{display:none;}
   var sfxBtn  = document.getElementById('sfxBtn');
   var prevBtn = document.getElementById('prevBtn');
   var nextBtn = document.getElementById('nextBtn');
-  var counter = document.getElementById('counter');
+  var pageSpin = document.getElementById('pageSpin');
+  pageSpin.max = TOTAL;
+  document.getElementById('pageTotal').textContent = '/ ' + TOTAL;
   var progress = document.getElementById('progress');
   var status  = document.getElementById('status');
   var stage   = document.getElementById('deck');
@@ -889,7 +892,7 @@ body.doc .decknav,body.doc .progress-track{display:none;}
     if (opts.revealAll){ setFragsVisible(s, count); fragIndex = count; }
     else { setFragsVisible(s, 0); fragIndex = 0; }
 
-    counter.textContent = (cur + 1) + ' / ' + TOTAL;
+    if (document.activeElement !== pageSpin) pageSpin.value = cur + 1;
     progress.style.width = ((cur + 1) / TOTAL * 100) + '%';
     s.scrollTop = 0;
 
@@ -900,9 +903,12 @@ body.doc .decknav,body.doc .progress-track{display:none;}
        앞으로 읽어 나가는 흐름에서 통째로 빠진다(260814 덱에서 46장 중 23장). 슬라이드는
        눈썹줄이나 제목으로 시작하므로 첫 요소가 곧 그 장의 첫 줄이다. 제목보다 앞에
        무언가를 두려면 그것이 첫 줄로 읽혀도 되는 내용이어야 한다. */
-    var target = s.firstElementChild || s;
-    target.setAttribute('tabindex', '-1');
-    try{ target.focus({preventScroll:true}); }catch(e){}
+    /* 쪽 번호 입력에서 넘길 때는 포커스를 그 자리에 둔다. 방향키로 계속 고를 수 있어야 한다. */
+    if (!opts.keepFocus){
+      var target = s.firstElementChild || s;
+      target.setAttribute('tabindex', '-1');
+      try{ target.focus({preventScroll:true}); }catch(e){}
+    }
 
     playNarration(cur);
     updateNav();
@@ -935,6 +941,26 @@ body.doc .decknav,body.doc .progress-track{display:none;}
   }
 
   prevBtn.addEventListener('click', retreat);
+
+  /* 쪽 번호 스핀 버튼: 위아래 방향키나 숫자 입력으로 해당 장으로 간다. Enter는 그 장 첫 줄로 포커스를 옮긴다. */
+  function spinTarget(){
+    var v = parseInt(pageSpin.value, 10);
+    return (v >= 1 && v <= TOTAL) ? v - 1 : -1;
+  }
+  pageSpin.addEventListener('input', function(){
+    var n = spinTarget();
+    if (n >= 0) go(n, {keepFocus:true});
+  });
+  pageSpin.addEventListener('keydown', function(e){
+    if (e.key !== 'Enter') return;
+    e.preventDefault();
+    var n = spinTarget();
+    if (n < 0){ pageSpin.value = cur + 1; return; }
+    if (n !== cur) go(n);
+    else { var t = slides[cur].firstElementChild || slides[cur]; t.setAttribute('tabindex','-1'); try{ t.focus({preventScroll:true}); }catch(err){} }
+  });
+  pageSpin.addEventListener('blur', function(){ pageSpin.value = cur + 1; });
+
   nextBtn.addEventListener('click', advance);
 
   document.addEventListener('keydown', function(e){
