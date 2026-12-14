@@ -4,25 +4,6 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Designing for VoiceOver First: Building Gildongmu as a Non-Developer</title>
-<!--
-  강연 슬라이드덱 템플릿
-
-  엔진은 260523 기조강연 덱에서 왔고(fragment·오디오 3계층·스와이프·포커스 이동),
-  260806·260807에서 고친 것을 얹었다(문서 모드, 외부 폰트 제거, 내레이션 지연,
-  효과음 볼륨 복구). 근거는 lecture-deck 스킬의 SKILL.md에 있다.
-
-  쓰는 법
-    1. 이 파일을 덱 폴더에 index.html로 복사한다
-    2. <title>과 표지를 채우고, 아래 데모 슬라이드를 지운 뒤 내용을 넣는다
-    3. sfx/page-turn.mp3에 스킬의 assets/page-turn.mp3를 복사한다
-    4. .deck-check.json을 만들고 검증을 돌린다
-
-  손대지 말아야 할 것
-    - 효과음·내레이션 볼륨을 코드에서 낮추지 않는다. 스크린 리더 음성에 묻힌다
-    - NARR_DELAY를 0으로 만들지 않는다. 제목 낭독과 정면으로 겹친다
-    - 미등장 fragment의 visibility:hidden을 opacity:0으로 바꾸지 않는다.
-      DOM에 살아 있어 Tab이 잡고 스크린 리더가 미리 읽는다
--->
 <style>
 :root{
   /* Bright Inclusive Studio · 라이트 페이퍼 (260523 PR #2) */
@@ -38,6 +19,7 @@
   --green-soft:#E2F4EB;
   --coral:     #FF7A6B;
   --coral-soft:#FFE6E2;
+  --coral-ink: #BF3A2C;
   --sand-soft: #F0E6D0;
   --rule:        rgba(23,32,51,0.10);
   --rule-strong: rgba(23,32,51,0.22);
@@ -108,6 +90,8 @@ body{
   padding:4vh 5vw 6vh;
 }
 .slide.active{display:block;}
+/* safe: 확대나 작은 화면에서 넘치면 위에서부터 정렬해 제목이 잘리지 않게 한다. */
+.slide.active.center{display:flex;flex-direction:column;justify-content:center;justify-content:safe center;}
 
 .slide .eyebrow{
   font-size:clamp(14px,1.8vmin,19px);
@@ -145,9 +129,10 @@ body{
 .slide li{margin-bottom:.7rem;}
 .slide .byline{color:var(--ink-soft);font-size:clamp(16px,2.2vmin,24px);}
 
-/* 임팩트 키워드는 코랄, 문장 단위 결론 강조는 초록 형광펜.
+/* 임팩트 키워드는 코랄, 문장 단위 결론 강조는 초록 형광펜. 줄 중간의 낱말만 감싸면
+   VoiceOver가 그 줄을 조각내 읽으므로 줄 전체를 감싼다.
    <b>는 쓰지 않는다. 시맨틱 의미가 없고 스크린 리더 인지도 약하다. */
-em{font-style:normal;color:var(--coral);font-weight:700;}
+em{font-style:normal;color:var(--coral-ink);font-weight:700;}
 strong{font-weight:700;background:linear-gradient(transparent 58%, var(--green-soft) 58%);}
 
 /* 그 장의 결론 한 줄. manuscript 계보에서 장마다 하나 둔다.
@@ -167,7 +152,9 @@ strong{font-weight:700;background:linear-gradient(transparent 58%, var(--green-s
 .slide .big-quote{
   font-family:var(--serif);
   font-size:clamp(24px,4vmin,46px);
+  font-weight:400;
   line-height:1.45;
+  margin:.5rem 0;
   padding:1.2rem 0 1.2rem 1.4rem;
   border-left:8px solid var(--blue);
 }
@@ -177,6 +164,7 @@ strong{font-weight:700;background:linear-gradient(transparent 58%, var(--green-s
   font-weight:700;
   text-align:center;
   padding:6vh 0;
+  margin:.5rem 0;
 }
 
 /* 카드 줄. 읽히는 순서가 곧 말하는 순서가 되도록 좁은 화면에서 세로로 쌓인다. */
@@ -195,6 +183,8 @@ strong{font-weight:700;background:linear-gradient(transparent 58%, var(--green-s
   margin-bottom:.3rem;
 }
 .card h3{margin:0 0 .4rem;color:var(--ink);font-size:clamp(19px,2.6vmin,28px);}
+.qr-card{text-align:center;}
+.slide .qr{display:block;width:clamp(140px,24vh,260px);height:auto;aspect-ratio:1;margin:0 auto .5rem;}
 .card.accent-blue{border-top:6px solid var(--blue);}
 .card.accent-green{border-top:6px solid var(--green);}
 .card.accent-coral{border-top:6px solid var(--coral);}
@@ -277,6 +267,7 @@ body.doc .slide{
   padding:2.5rem 5vw;
   border-bottom:1px solid var(--rule);
 }
+body.doc .slide.center{display:block;}
 body.doc .fragment{opacity:1;transform:none;visibility:visible;animation:none;}
 body.doc .decknav,body.doc .progress-track{display:none;}
 
@@ -289,6 +280,86 @@ body.doc .decknav,body.doc .progress-track{display:none;}
 @media (max-width:480px){
   .deckbar{gap:.4rem;padding:.5rem .6rem;}
   .deckbar button,.decknav button{padding:.5rem .7rem;min-height:44px;}
+}
+
+/* ── 라이브 데모 런처 (로컬 demo_runner.py 실행 시에만 표시) ─── */
+.demo-bar[hidden],.demo-results[hidden]{display:none;}
+.demo-bar{
+  display:flex;flex-wrap:wrap;align-items:center;gap:.9rem;
+  margin-top:1.4rem;
+}
+.demo-btn{
+  font:inherit;
+  font-size:clamp(16px,2vmin,20px);
+  font-weight:700;
+  color:var(--paper-2);
+  background:var(--ink);
+  border:2px solid var(--ink);
+  border-radius:10px;
+  padding:.65rem 1.25rem;
+  min-height:48px;
+  cursor:pointer;
+}
+.demo-btn:hover{background:#273552;border-color:#273552;}
+.demo-btn[disabled]{opacity:.55;cursor:default;}
+.slide .demo-status{
+  font-size:clamp(15px,1.9vmin,20px);
+  color:var(--ink-soft);
+  margin:0;
+}
+.demo-results{margin-top:.8rem;width:100%;}
+.slide .review-summary{
+  font-size:clamp(16px,2vmin,22px);
+  font-weight:700;
+  color:var(--ink);
+  background:var(--blue-soft);
+  border-left:6px solid var(--blue);
+  border-radius:0 10px 10px 0;
+  padding:.5rem .9rem;
+  margin:0 0 .7rem;
+}
+.slide ol.review-list{
+  list-style:none;
+  padding-left:0;
+  margin:0;
+  display:flex;
+  flex-direction:column;
+  gap:.55rem;
+}
+.slide ol.review-list .review-item{
+  background:var(--paper-2);
+  border:1px solid var(--rule);
+  border-left:6px solid var(--coral);
+  border-radius:12px;
+  padding:.6rem .95rem;
+  margin:0;
+  box-shadow:var(--shadow-soft);
+}
+.review-item h3{
+  margin:0 0 .2rem;
+  font-size:clamp(16px,2vmin,22px);
+  color:var(--ink);
+}
+.slide .review-issue{
+  font-size:clamp(14px,1.75vmin,19px);
+  margin:.15rem 0;
+  color:var(--ink);
+}
+.slide .review-fix{
+  font-size:clamp(14px,1.75vmin,19px);
+  margin:.15rem 0 0;
+  color:var(--ink-soft);
+}
+.review-raw{
+  background:var(--paper-2);
+  border:1px solid var(--rule);
+  border-radius:12px;
+  padding:1rem;
+  font-family:inherit;
+  font-size:clamp(14px,1.7vmin,19px);
+  white-space:pre-wrap;
+  max-height:52vh;
+  overflow-y:auto;
 }
 
 @media (prefers-reduced-motion:reduce){
@@ -314,14 +385,14 @@ body.doc .decknav,body.doc .progress-track{display:none;}
 <div class="slide-container" id="deck">
 
 <!-- 1 · Cover -->
-<div class="slide">
+<div class="slide center">
   <h1 class="deck-h1">Designing for VoiceOver First: Building Gildongmu as a Non-Developer</h1>
   <p class="byline">Hunyong Kim · Developer of Gildongmu</p>
   <p class="byline">Seoul iOS Meetup · Dev Korea · Tuesday, December 15, 2026</p>
 </div>
 
 <!-- 2 · Part 1 -->
-<div class="slide">
+<div class="slide center">
   <p class="eyebrow">Part 1</p>
   <h2 class="deck-h2">My accessibility story</h2>
 </div>
@@ -333,7 +404,7 @@ body.doc .decknav,body.doc .progress-track{display:none;}
   <ul class="chips">
     <li class="chip">English teacher, and blind</li>
     <li class="chip">Not a developer</li>
-    <li class="chip">Never written a line of code until August last year</li>
+    <li class="chip">First line of code: August last year</li>
   </ul>
 </div>
 
@@ -357,6 +428,10 @@ body.doc .decknav,body.doc .progress-track{display:none;}
     <li>Today: the Luma page you used to sign up for this meetup</li>
     <li>About 5 to 10 minutes, while the talk continues</li>
   </ul>
+  <div class="demo-bar" id="demoStartBar" hidden>
+    <button type="button" id="startReviewBtn" class="demo-btn">Start live review</button>
+    <p class="demo-status" id="demoStartStatus">Ready</p>
+  </div>
 </div>
 
 <!-- 6 · How it grew -->
@@ -364,7 +439,7 @@ body.doc .decknav,body.doc .progress-track{display:none;}
   <p class="eyebrow">Start the review</p>
   <h2 class="deck-h2">How this skill grew</h2>
   <ol>
-    <li class="fragment">About six months ago: simple notes on accessible, usable UI in my CLAUDE.md</li>
+    <li>About six months ago: simple notes on accessible, usable UI in my CLAUDE.md</li>
     <li class="fragment">Two months later: a charter, ACCESSIBILITY.md, in every coding session</li>
     <li class="fragment">The last few weeks: the charter became two skills</li>
   </ol>
@@ -378,18 +453,17 @@ body.doc .decknav,body.doc .progress-track{display:none;}
 </div>
 
 <!-- 8 · One rule -->
-<div class="slide">
+<div class="slide center">
   <p class="eyebrow">One rule</p>
-  <h2 class="sr-only">No ARIA is better than bad ARIA</h2>
-  <p class="huge-q">No ARIA is better than bad ARIA</p>
+  <h2 class="huge-q"><strong>No ARIA is better than bad ARIA</strong></h2>
 </div>
 
 <!-- 9 · Two problems -->
 <div class="slide">
-  <p class="eyebrow">Two problems</p>
+  <p class="eyebrow">Part 1 · The charter</p>
   <h2 class="deck-h2">Two problems</h2>
   <div class="cards">
-    <div class="card accent-blue fragment">
+    <div class="card accent-blue">
       <p class="card-num">Problem one</p>
       <h3>Too many landmarks</h3>
       <p>Banner, navigation, complementary, article: three lines of text on screen, read like a hundred-line page</p>
@@ -433,24 +507,25 @@ body.doc .decknav,body.doc .progress-track{display:none;}
 </div>
 
 <!-- 12 · Live results -->
-<div class="slide">
+<div class="slide center" id="slideLiveResults">
   <p class="eyebrow">Part 1</p>
   <h2 class="deck-h2">What it found on the Luma page</h2>
-  <p>Live results, and what the fix would be</p>
+  <p id="liveResultsLead">Live results, and what the fix would be</p>
+  <div class="demo-results" id="demoResults" hidden></div>
 </div>
 
 <!-- 13 · Q&A break -->
-<div class="slide">
+<div class="slide center">
   <p class="eyebrow">Part 1</p>
   <h2 class="deck-h2">Q&amp;A break</h2>
   <p>Questions on the review results, or anything so far</p>
 </div>
 
 <!-- 14 · Part 2 -->
-<div class="slide">
+<div class="slide center">
   <p class="eyebrow">Part 2</p>
   <h2 class="deck-h2">Gildongmu</h2>
-  <p class="huge-q">Actually, I haven't even started yet.</p>
+  <p class="huge-q fragment">Actually, I haven't even started yet.</p>
 </div>
 
 <!-- 15 · Demo -->
@@ -478,9 +553,9 @@ body.doc .decknav,body.doc .progress-track{display:none;}
 <!-- 17 · 49 days -->
 <div class="slide">
   <p class="eyebrow">Part 2</p>
-  <h2 class="deck-h2">Forty-nine days</h2>
+  <h2 class="deck-h2"><em>Forty-nine days</em></h2>
   <ol>
-    <li class="fragment">June 12th: started as a web app</li>
+    <li>June 12th: started as a web app</li>
     <li class="fragment">July, Yeouido: my own app failed me</li>
     <li class="fragment">That night: switched to native iOS</li>
     <li class="fragment">End of July: Gildongmu on the App Store</li>
@@ -488,9 +563,8 @@ body.doc .decknav,body.doc .progress-track{display:none;}
 </div>
 
 <!-- 18 · Native -->
-<div class="slide">
-  <h2 class="sr-only">So it has to be native</h2>
-  <p class="big-quote">A navigation app lives outside, in your hand, on the street. So it has to be native.</p>
+<div class="slide center">
+  <h2 class="big-quote">A navigation app lives outside, in your hand, on the street. So it has to be native.</h2>
 </div>
 
 <!-- 19 · Screen-reader-first -->
@@ -509,7 +583,7 @@ body.doc .decknav,body.doc .progress-track{display:none;}
 <!-- 20 · Zero images -->
 <div class="slide">
   <p class="eyebrow">Screen-reader-first</p>
-  <h2 class="deck-h2">Zero images</h2>
+  <h2 class="deck-h2"><em>Zero images</em></h2>
   <ul>
     <li>For a screen reader user, every image costs a swipe</li>
     <li class="fragment">Instead of a map, a clear text preview of the route, before you even leave home</li>
@@ -522,7 +596,7 @@ body.doc .decknav,body.doc .progress-track{display:none;}
   <p class="eyebrow">Screen-reader-first</p>
   <h2 class="deck-h2">Open data</h2>
   <ul>
-    <li class="fragment">Seoul's list of audible pedestrian signals</li>
+    <li>Seoul's list of audible pedestrian signals</li>
     <li class="fragment">In subway stations: elevators and escalators in words, and the closest car and door</li>
     <li class="fragment">The Korea Tourism Organization's barrier-free data</li>
     <li class="fragment">Real-time bus and subway arrivals</li>
@@ -537,7 +611,7 @@ body.doc .decknav,body.doc .progress-track{display:none;}
   <ul>
     <li>On the street, every step costs you</li>
     <li class="fragment">Answers short, accurate, and dense</li>
-    <li class="fragment">One swipe, one paragraph</li>
+    <li class="fragment"><strong>One swipe, one paragraph</strong></li>
     <li class="fragment">From Gemini to GPT 6.1 Terra</li>
   </ul>
 </div>
@@ -546,30 +620,49 @@ body.doc .decknav,body.doc .progress-track{display:none;}
 <div class="slide">
   <p class="eyebrow">Screen-reader-first</p>
   <h2 class="deck-h2">Every mode, linked</h2>
-  <ol>
-    <li class="fragment">A disability call taxi to the station</li>
-    <li class="fragment">The subway</li>
-    <li class="fragment">A walk to the door</li>
-  </ol>
+  <div class="cards">
+    <div class="card accent-blue">
+      <p class="card-num">Step one</p>
+      <h3>Disability call taxi</h3>
+      <p>To the station</p>
+    </div>
+    <div class="card accent-green fragment">
+      <p class="card-num">Step two</p>
+      <h3>The subway</h3>
+    </div>
+    <div class="card accent-coral fragment">
+      <p class="card-num">Step three</p>
+      <h3>A walk</h3>
+      <p>To the door</p>
+    </div>
+  </div>
   <p class="fragment">Gildongmu 2: all of it on one screen</p>
 </div>
 
 <!-- 24 · Stroll -->
-<div class="slide">
+<div class="slide center">
   <p class="eyebrow">Screen-reader-first</p>
-  <h2 class="sr-only">Stroll</h2>
-  <p class="huge-q">Stroll: a walk with no destination</p>
+  <h2 class="huge-q">Stroll: a walk with no destination</h2>
 </div>
 
 <!-- 25 · 1, 2, 3 -->
 <div class="slide">
   <p class="eyebrow">Gildongmu 1, 2, 3</p>
   <h2 class="deck-h2">Before your trip, during it, and when there's no trip at all</h2>
-  <ol>
-    <li>Gildongmu 1: walking guidance</li>
-    <li>Gildongmu 2: every mode, door to door</li>
-    <li>Gildongmu 3: begins with Stroll</li>
-  </ol>
+  <div class="cards">
+    <div class="card accent-blue">
+      <h3>Gildongmu 1</h3>
+      <p>Walking guidance</p>
+    </div>
+    <div class="card accent-green">
+      <h3>Gildongmu 2</h3>
+      <p>Every mode, door to door</p>
+    </div>
+    <div class="card accent-coral">
+      <h3>Gildongmu 3</h3>
+      <p>Begins with Stroll</p>
+    </div>
+  </div>
 </div>
 
 <!-- 26 · Take home -->
@@ -586,10 +679,17 @@ body.doc .decknav,body.doc .progress-track{display:none;}
 <div class="slide">
   <p class="eyebrow">Closing</p>
   <h2 class="deck-h2">Thank you, and your questions</h2>
-  <ul>
-    <li><a href="https://github.com/Engccer/gildongmu" target="_blank" rel="noopener">Gildongmu source code, MIT License, github.com/Engccer/gildongmu</a></li>
-    <li><a href="https://apps.apple.com/app/id6792234349" target="_blank" rel="noopener">Gildongmu on the App Store, apps.apple.com/app/id6792234349</a></li>
-  </ul>
+  <div class="cards">
+    <div class="card qr-card accent-blue">
+      <svg class="qr" viewBox="0 0 37 37" shape-rendering="crispEdges" aria-hidden="true" focusable="false"><rect width="37" height="37" fill="#fff"/><path fill="#000" d="M4 4h7v1h-7zM14 4h1v1h-1zM16 4h3v1h-3zM20 4h1v1h-1zM22 4h2v1h-2zM26 4h7v1h-7zM4 5h1v1h-1zM10 5h1v1h-1zM15 5h1v1h-1zM17 5h3v1h-3zM24 5h1v1h-1zM26 5h1v1h-1zM32 5h1v1h-1zM4 6h1v1h-1zM6 6h3v1h-3zM10 6h1v1h-1zM13 6h1v1h-1zM15 6h3v1h-3zM21 6h1v1h-1zM23 6h2v1h-2zM26 6h1v1h-1zM28 6h3v1h-3zM32 6h1v1h-1zM4 7h1v1h-1zM6 7h3v1h-3zM10 7h1v1h-1zM13 7h2v1h-2zM17 7h4v1h-4zM22 7h2v1h-2zM26 7h1v1h-1zM28 7h3v1h-3zM32 7h1v1h-1zM4 8h1v1h-1zM6 8h3v1h-3zM10 8h1v1h-1zM13 8h1v1h-1zM17 8h4v1h-4zM22 8h1v1h-1zM26 8h1v1h-1zM28 8h3v1h-3zM32 8h1v1h-1zM4 9h1v1h-1zM10 9h1v1h-1zM12 9h1v1h-1zM15 9h7v1h-7zM23 9h2v1h-2zM26 9h1v1h-1zM32 9h1v1h-1zM4 10h7v1h-7zM12 10h1v1h-1zM14 10h1v1h-1zM16 10h1v1h-1zM18 10h1v1h-1zM20 10h1v1h-1zM22 10h1v1h-1zM24 10h1v1h-1zM26 10h7v1h-7zM15 11h2v1h-2zM18 11h2v1h-2zM21 11h4v1h-4zM4 12h1v1h-1zM7 12h1v1h-1zM9 12h2v1h-2zM12 12h4v1h-4zM19 12h2v1h-2zM23 12h1v1h-1zM25 12h1v1h-1zM27 12h1v1h-1zM6 13h4v1h-4zM12 13h1v1h-1zM15 13h2v1h-2zM18 13h1v1h-1zM20 13h2v1h-2zM24 13h1v1h-1zM26 13h1v1h-1zM29 13h1v1h-1zM32 13h1v1h-1zM7 14h8v1h-8zM16 14h1v1h-1zM20 14h1v1h-1zM23 14h1v1h-1zM25 14h1v1h-1zM28 14h4v1h-4zM5 15h2v1h-2zM8 15h2v1h-2zM11 15h2v1h-2zM15 15h2v1h-2zM18 15h1v1h-1zM20 15h1v1h-1zM22 15h2v1h-2zM28 15h1v1h-1zM30 15h2v1h-2zM5 16h6v1h-6zM13 16h1v1h-1zM20 16h2v1h-2zM24 16h3v1h-3zM29 16h1v1h-1zM31 16h2v1h-2zM6 17h1v1h-1zM13 17h1v1h-1zM15 17h2v1h-2zM21 17h2v1h-2zM24 17h2v1h-2zM4 18h3v1h-3zM8 18h3v1h-3zM13 18h1v1h-1zM20 18h1v1h-1zM22 18h1v1h-1zM24 18h1v1h-1zM26 18h7v1h-7zM5 19h4v1h-4zM11 19h1v1h-1zM13 19h3v1h-3zM17 19h2v1h-2zM20 19h2v1h-2zM24 19h3v1h-3zM29 19h1v1h-1zM31 19h1v1h-1zM4 20h1v1h-1zM7 20h1v1h-1zM9 20h2v1h-2zM12 20h1v1h-1zM14 20h6v1h-6zM21 20h2v1h-2zM24 20h1v1h-1zM27 20h1v1h-1zM31 20h1v1h-1zM6 21h1v1h-1zM9 21h1v1h-1zM11 21h3v1h-3zM15 21h2v1h-2zM20 21h2v1h-2zM24 21h4v1h-4zM29 21h1v1h-1zM32 21h1v1h-1zM4 22h1v1h-1zM9 22h2v1h-2zM13 22h2v1h-2zM17 22h1v1h-1zM21 22h1v1h-1zM25 22h1v1h-1zM27 22h2v1h-2zM31 22h2v1h-2zM7 23h3v1h-3zM11 23h1v1h-1zM13 23h2v1h-2zM16 23h2v1h-2zM21 23h2v1h-2zM24 23h2v1h-2zM27 23h2v1h-2zM31 23h2v1h-2zM4 24h1v1h-1zM6 24h1v1h-1zM8 24h3v1h-3zM15 24h2v1h-2zM18 24h3v1h-3zM23 24h6v1h-6zM30 24h1v1h-1zM12 25h1v1h-1zM14 25h4v1h-4zM20 25h2v1h-2zM23 25h2v1h-2zM28 25h1v1h-1zM30 25h3v1h-3zM4 26h7v1h-7zM14 26h2v1h-2zM17 26h2v1h-2zM21 26h1v1h-1zM24 26h1v1h-1zM26 26h1v1h-1zM28 26h1v1h-1zM31 26h1v1h-1zM4 27h1v1h-1zM10 27h1v1h-1zM12 27h2v1h-2zM15 27h3v1h-3zM19 27h2v1h-2zM22 27h1v1h-1zM24 27h1v1h-1zM28 27h4v1h-4zM4 28h1v1h-1zM6 28h3v1h-3zM10 28h1v1h-1zM13 28h4v1h-4zM18 28h1v1h-1zM20 28h2v1h-2zM24 28h5v1h-5zM31 28h2v1h-2zM4 29h1v1h-1zM6 29h3v1h-3zM10 29h1v1h-1zM12 29h4v1h-4zM17 29h2v1h-2zM23 29h2v1h-2zM26 29h6v1h-6zM4 30h1v1h-1zM6 30h3v1h-3zM10 30h1v1h-1zM13 30h1v1h-1zM15 30h3v1h-3zM20 30h5v1h-5zM28 30h3v1h-3zM32 30h1v1h-1zM4 31h1v1h-1zM10 31h1v1h-1zM14 31h3v1h-3zM18 31h8v1h-8zM28 31h1v1h-1zM31 31h1v1h-1zM4 32h7v1h-7zM12 32h1v1h-1zM17 32h1v1h-1zM19 32h1v1h-1zM21 32h1v1h-1zM24 32h6v1h-6zM31 32h1v1h-1z"/></svg>
+      <p><a href="https://github.com/Engccer/gildongmu" target="_blank" rel="noopener">Gildongmu source code, github.com/Engccer/gildongmu</a></p>
+      <p><em>MIT License</em></p>
+    </div>
+    <div class="card qr-card accent-green">
+      <svg class="qr" viewBox="0 0 37 37" shape-rendering="crispEdges" aria-hidden="true" focusable="false"><rect width="37" height="37" fill="#fff"/><path fill="#000" d="M4 4h7v1h-7zM12 4h1v1h-1zM15 4h3v1h-3zM19 4h1v1h-1zM21 4h2v1h-2zM24 4h1v1h-1zM26 4h7v1h-7zM4 5h1v1h-1zM10 5h1v1h-1zM15 5h1v1h-1zM18 5h1v1h-1zM21 5h1v1h-1zM23 5h1v1h-1zM26 5h1v1h-1zM32 5h1v1h-1zM4 6h1v1h-1zM6 6h3v1h-3zM10 6h1v1h-1zM13 6h1v1h-1zM16 6h1v1h-1zM18 6h2v1h-2zM21 6h2v1h-2zM24 6h1v1h-1zM26 6h1v1h-1zM28 6h3v1h-3zM32 6h1v1h-1zM4 7h1v1h-1zM6 7h3v1h-3zM10 7h1v1h-1zM12 7h2v1h-2zM15 7h3v1h-3zM19 7h1v1h-1zM22 7h2v1h-2zM26 7h1v1h-1zM28 7h3v1h-3zM32 7h1v1h-1zM4 8h1v1h-1zM6 8h3v1h-3zM10 8h1v1h-1zM12 8h1v1h-1zM15 8h3v1h-3zM19 8h1v1h-1zM22 8h1v1h-1zM26 8h1v1h-1zM28 8h3v1h-3zM32 8h1v1h-1zM4 9h1v1h-1zM10 9h1v1h-1zM12 9h4v1h-4zM17 9h1v1h-1zM20 9h1v1h-1zM22 9h2v1h-2zM26 9h1v1h-1zM32 9h1v1h-1zM4 10h7v1h-7zM12 10h1v1h-1zM14 10h1v1h-1zM16 10h1v1h-1zM18 10h1v1h-1zM20 10h1v1h-1zM22 10h1v1h-1zM24 10h1v1h-1zM26 10h7v1h-7zM12 11h5v1h-5zM20 11h5v1h-5zM4 12h1v1h-1zM8 12h1v1h-1zM10 12h4v1h-4zM15 12h1v1h-1zM18 12h1v1h-1zM20 12h2v1h-2zM24 12h6v1h-6zM32 12h1v1h-1zM4 13h1v1h-1zM6 13h4v1h-4zM11 13h4v1h-4zM16 13h1v1h-1zM19 13h1v1h-1zM26 13h1v1h-1zM28 13h5v1h-5zM4 14h3v1h-3zM8 14h3v1h-3zM12 14h1v1h-1zM19 14h3v1h-3zM24 14h1v1h-1zM28 14h1v1h-1zM32 14h1v1h-1zM4 15h1v1h-1zM6 15h4v1h-4zM12 15h2v1h-2zM18 15h1v1h-1zM20 15h2v1h-2zM23 15h1v1h-1zM25 15h1v1h-1zM27 15h1v1h-1zM29 15h1v1h-1zM31 15h2v1h-2zM4 16h1v1h-1zM7 16h1v1h-1zM9 16h3v1h-3zM14 16h1v1h-1zM16 16h3v1h-3zM20 16h2v1h-2zM23 16h3v1h-3zM27 16h1v1h-1zM31 16h1v1h-1zM5 17h2v1h-2zM11 17h1v1h-1zM15 17h1v1h-1zM18 17h2v1h-2zM26 17h7v1h-7zM6 18h1v1h-1zM8 18h3v1h-3zM15 18h7v1h-7zM25 18h3v1h-3zM29 18h2v1h-2zM32 18h1v1h-1zM4 19h1v1h-1zM7 19h1v1h-1zM11 19h1v1h-1zM13 19h1v1h-1zM15 19h3v1h-3zM20 19h2v1h-2zM23 19h2v1h-2zM26 19h2v1h-2zM31 19h2v1h-2zM5 20h3v1h-3zM9 20h3v1h-3zM14 20h1v1h-1zM17 20h1v1h-1zM20 20h3v1h-3zM24 20h2v1h-2zM27 20h1v1h-1zM31 20h1v1h-1zM4 21h4v1h-4zM12 21h1v1h-1zM17 21h3v1h-3zM21 21h2v1h-2zM24 21h6v1h-6zM31 21h2v1h-2zM6 22h3v1h-3zM10 22h1v1h-1zM13 22h3v1h-3zM19 22h1v1h-1zM22 22h1v1h-1zM24 22h4v1h-4zM30 22h1v1h-1zM32 22h1v1h-1zM9 23h1v1h-1zM12 23h1v1h-1zM15 23h1v1h-1zM18 23h5v1h-5zM24 23h4v1h-4zM31 23h2v1h-2zM4 24h2v1h-2zM8 24h1v1h-1zM10 24h2v1h-2zM13 24h2v1h-2zM16 24h6v1h-6zM23 24h7v1h-7zM32 24h1v1h-1zM12 25h1v1h-1zM14 25h1v1h-1zM19 25h1v1h-1zM21 25h4v1h-4zM28 25h1v1h-1zM32 25h1v1h-1zM4 26h7v1h-7zM12 26h1v1h-1zM15 26h5v1h-5zM21 26h1v1h-1zM23 26h2v1h-2zM26 26h1v1h-1zM28 26h3v1h-3zM32 26h1v1h-1zM4 27h1v1h-1zM10 27h1v1h-1zM14 27h4v1h-4zM21 27h4v1h-4zM28 27h1v1h-1zM4 28h1v1h-1zM6 28h3v1h-3zM10 28h1v1h-1zM12 28h3v1h-3zM17 28h1v1h-1zM20 28h2v1h-2zM23 28h7v1h-7zM31 28h1v1h-1zM4 29h1v1h-1zM6 29h3v1h-3zM10 29h1v1h-1zM13 29h1v1h-1zM15 29h1v1h-1zM18 29h2v1h-2zM22 29h4v1h-4zM27 29h1v1h-1zM32 29h1v1h-1zM4 30h1v1h-1zM6 30h3v1h-3zM10 30h1v1h-1zM13 30h4v1h-4zM18 30h7v1h-7zM29 30h4v1h-4zM4 31h1v1h-1zM10 31h1v1h-1zM13 31h2v1h-2zM16 31h1v1h-1zM21 31h1v1h-1zM24 31h3v1h-3zM29 31h1v1h-1zM31 31h2v1h-2zM4 32h7v1h-7zM12 32h1v1h-1zM16 32h2v1h-2zM20 32h3v1h-3zM24 32h1v1h-1zM28 32h2v1h-2zM31 32h1v1h-1z"/></svg>
+      <p><a href="https://apps.apple.com/app/id6792234349" target="_blank" rel="noopener">Gildongmu on the App Store, apps.apple.com/app/id6792234349</a></p>
+    </div>
+  </div>
   <p>Thank you to Florian and Dev Korea</p>
 </div>
 
@@ -918,6 +1018,185 @@ body.doc .decknav,body.doc .progress-track{display:none;}
   try{
     if (localStorage.getItem('deckDocMode') === '1') setMode(true);
   }catch(e){}
+
+  /* ── 로컬 라이브 리뷰 런처 연동 (demo_runner.py 실행 시에만 활성) ── */
+  (function initLiveReview(){
+    var host = location.hostname;
+    if (host !== '127.0.0.1' && host !== 'localhost') return;
+
+    var startBar = document.getElementById('demoStartBar');
+    var startBtn = document.getElementById('startReviewBtn');
+    var startStatus = document.getElementById('demoStartStatus');
+    var resultsSlide = document.getElementById('slideLiveResults');
+    var resultsLead = document.getElementById('liveResultsLead');
+    var resultsBox = document.getElementById('demoResults');
+    if (!startBar || !startBtn || !resultsBox) return;
+
+    var pollTimer = null;
+    var lastState = '';
+
+    function fmtTime(sec){
+      var m = Math.floor(sec / 60);
+      var s = sec % 60;
+      return m + ':' + (s < 10 ? '0' : '') + s;
+    }
+
+    function clearEl(el){
+      while (el.firstChild) el.removeChild(el.firstChild);
+    }
+
+    function renderResults(data){
+      clearEl(resultsBox);
+      if (data.state === 'idle'){
+        resultsSlide.classList.add('center');
+        resultsLead.hidden = false;
+        var bar = document.createElement('div');
+        bar.className = 'demo-bar';
+        var btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'demo-btn';
+        btn.textContent = 'Start live review';
+        btn.addEventListener('click', startReview);
+        bar.appendChild(btn);
+        resultsBox.appendChild(bar);
+        return;
+      }
+      if (data.state === 'running'){
+        resultsSlide.classList.add('center');
+        resultsLead.hidden = false;
+        var p = document.createElement('p');
+        p.className = 'demo-status';
+        p.textContent = 'Review running (' + fmtTime(data.elapsed_sec || 0) + '). Results will appear here automatically.';
+        resultsBox.appendChild(p);
+        return;
+      }
+      if (data.state === 'error'){
+        resultsSlide.classList.add('center');
+        resultsLead.hidden = false;
+        var warn = document.createElement('div');
+        warn.className = 'warn-box';
+        var ep = document.createElement('p');
+        ep.textContent = 'Review error: ' + (data.error || 'Unknown error');
+        warn.appendChild(ep);
+        resultsBox.appendChild(warn);
+        var retry = document.createElement('button');
+        retry.type = 'button';
+        retry.className = 'demo-btn';
+        retry.textContent = 'Try again';
+        retry.addEventListener('click', startReview);
+        resultsBox.appendChild(retry);
+        return;
+      }
+
+      /* done */
+      resultsSlide.classList.remove('center');
+      resultsLead.hidden = true;
+      if (data.summary){
+        var sp = document.createElement('p');
+        sp.className = 'review-summary';
+        sp.textContent = data.summary;
+        resultsBox.appendChild(sp);
+      }
+      if (data.findings && data.findings.length){
+        var ol = document.createElement('ol');
+        ol.className = 'review-list';
+        for (var i = 0; i < data.findings.length; i++){
+          var item = data.findings[i];
+          var li = document.createElement('li');
+          li.className = 'review-item';
+          var h3 = document.createElement('h3');
+          h3.textContent = (i + 1) + '. ' + (item.title || 'Finding');
+          li.appendChild(h3);
+          if (item.issue){
+            var ip = document.createElement('p');
+            ip.className = 'review-issue';
+            ip.textContent = item.issue;
+            li.appendChild(ip);
+          }
+          if (item.fix){
+            var fp = document.createElement('p');
+            fp.className = 'review-fix';
+            fp.textContent = 'Fix: ' + item.fix;
+            li.appendChild(fp);
+          }
+          ol.appendChild(li);
+        }
+        resultsBox.appendChild(ol);
+      } else if (data.raw){
+        var pre = document.createElement('pre');
+        pre.className = 'review-raw';
+        pre.textContent = data.raw;
+        resultsBox.appendChild(pre);
+      }
+    }
+
+    function applyState(data){
+      startBar.hidden = false;
+      resultsBox.hidden = false;
+      if (data.state === 'running'){
+        startBtn.disabled = true;
+        startBtn.textContent = 'Review running...';
+        startStatus.textContent = 'Elapsed ' + fmtTime(data.elapsed_sec || 0);
+        schedulePoll();
+      } else if (data.state === 'done'){
+        startBtn.disabled = false;
+        startBtn.textContent = 'Run review again';
+        startStatus.textContent = 'Done in ' + fmtTime(data.elapsed_sec || 0) + '. Results ready on slide 12.';
+        stopPoll();
+        if (lastState === 'running'){
+          announce('Live review finished. Results are ready on slide 12.');
+        }
+      } else if (data.state === 'error'){
+        startBtn.disabled = false;
+        startBtn.textContent = 'Retry live review';
+        startStatus.textContent = 'Error: ' + (data.error || 'failed');
+        stopPoll();
+      } else {
+        startBtn.disabled = false;
+        startBtn.textContent = 'Start live review';
+        startStatus.textContent = 'Ready: ' + (data.url || 'Luma page');
+        stopPoll();
+      }
+      renderResults(data);
+      lastState = data.state;
+    }
+
+    function stopPoll(){
+      if (pollTimer){ clearInterval(pollTimer); pollTimer = null; }
+    }
+
+    function schedulePoll(){
+      if (pollTimer) return;
+      pollTimer = setInterval(fetchStatus, 3000);
+    }
+
+    function fetchStatus(){
+      fetch('/api/review/status', {cache: 'no-store'})
+        .then(function(r){ return r.ok ? r.json() : null; })
+        .then(function(data){ if (data) applyState(data); })
+        .catch(function(){ stopPoll(); });
+    }
+
+    function startReview(){
+      startBtn.disabled = true;
+      startBtn.textContent = 'Starting...';
+      fetch('/api/review/start', {method: 'POST'})
+        .then(function(r){ return r.ok ? r.json() : null; })
+        .then(function(data){
+          if (data){
+            announce('Live review started on the Luma page.');
+            applyState(data);
+          }
+        })
+        .catch(function(){
+          startBtn.disabled = false;
+          startBtn.textContent = 'Start live review';
+        });
+    }
+
+    startBtn.addEventListener('click', startReview);
+    fetchStatus();
+  })();
 })();
 </script>
 

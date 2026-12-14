@@ -1,13 +1,17 @@
-"""슬라이드 내레이션 생성. ElevenLabs eleven_v3, Hyunsu 음성.
+"""슬라이드 내레이션 생성. Azure AI Speech REST API, ko-KR-HyunsuMultilingualNeural 음성(영어 발화).
+
+환경 변수 AZURE_SPEECH_KEY와 AZURE_SPEECH_REGION(koreacentral)이 필요하다.
+Azure 원본은 정점이 -5 ~ -7 dB라 스크린 리더 음성에 묻힌다. 받은 뒤 ffmpeg로 정점을
+-1 dB에 맞춘다(ffmpeg가 PATH에 있어야 한다).
 
 내레이션은 슬라이드 제목과 한 줄 키워드까지만 담는다. 본문은 스크린 리더가 읽으므로
 같은 내용을 다시 읽으면 중복이 된다.
 
-약어·영문 표기·숫자는 TTS가 철자를 그대로 읽어 버리므로 한글 발음으로 적는다
-(txt는 "티엑스티", AI는 "에이아이", 제45차는 "제 사십오차").
+영어 강연이라 문안은 영어 그대로 적는다. 다국어 음성이므로 SSML의
+<lang xml:lang='en-US'>로 영어 발음을 지정한다.
 
-문안이 짧으면 음량이 떨어진다. 세 글자로 뽑았다가 0.56초에 최대 -9.7 dB로 나온 적이
-있다. 제목이 짧은 장은 키워드 한 줄을 붙여 2초 이상으로 만든다.
+문안이 너무 짧으면 전환 신호로 알아듣기 어렵다. 제목이 짧은 장은 키워드 한 줄을 붙여
+2초 이상으로 만든다.
 
     python _generate_narration.py            # 없는 것만 생성
     python _generate_narration.py --force    # 전부 다시 생성
@@ -19,11 +23,17 @@
 import hashlib
 import json
 import os
+import re
+import subprocess
 import sys
+import urllib.request
 from pathlib import Path
+from xml.sax.saxutils import escape
 
-VOICE_ID = "onwK4e9ZLuTAKqWW03F9"  # Daniel: 영국 남성, 방송 진행 톤(영어 강연)
-MODEL_ID = "eleven_v3"
+VOICE = "ko-KR-HyunsuMultilingualNeural"  # 다국어 음성. SSML <lang>으로 영어 발화
+LANG = "en-US"
+OUTPUT_FORMAT = "audio-48khz-192kbitrate-mono-mp3"
+PEAK_DB = -1.0
 OUT_DIR = Path(__file__).parent / "narration"
 MANIFEST = OUT_DIR / ".narration-manifest.json"
 
@@ -53,15 +63,43 @@ def write_manifest():
     return len(data)
 
 
+def synthesize(text, key, region):
+    ssml = (
+        "<speak version='1.0' xmlns='http://www.w3.org/2001/10/synthesis' xml:lang='ko-KR'>"
+        f"<voice name='{VOICE}'><lang xml:lang='{LANG}'>{escape(text)}</lang></voice></speak>"
+    )
+    req = urllib.request.Request(
+        f"https://{region}.tts.speech.microsoft.com/cognitiveservices/v1",
+        data=ssml.encode("utf-8"),
+        headers={"Ocp-Apim-Subscription-Key": key, "Content-Type": "application/ssml+xml",
+                 "X-Microsoft-OutputFormat": OUTPUT_FORMAT, "User-Agent": "generate-narration"})
+    with urllib.request.urlopen(req, timeout=60) as r:
+        audio = r.read()
+    if not audio:
+        sys.exit("빈 오디오가 돌아왔다")
+    return audio
+
+
+def normalize_peak(path):
+    """정점 음량을 PEAK_DB로 맞춘다. 파형 전체에 같은 값을 더하므로 말투는 그대로다."""
+    log = subprocess.run(["ffmpeg", "-i", str(path), "-af", "volumedetect", "-f", "null", "-"],
+                         capture_output=True, text=True, encoding="utf-8", errors="replace",
+                         check=True).stderr
+    gain = PEAK_DB - float(re.search(r"max_volume:\s*([-\d.]+)", log).group(1))
+    tmp = path.with_suffix(".tmp.mp3")
+    subprocess.run(["ffmpeg", "-y", "-v", "error", "-i", str(path), "-af", f"volume={gain:.1f}dB",
+                    "-b:a", "192k", str(tmp)], check=True)
+    tmp.replace(path)
+
+
 def main():
     force = "--force" in sys.argv
 
-    api_key = os.environ.get("ELEVENLABS_API_KEY")
-    if not api_key:
-        sys.exit("ELEVENLABS_API_KEY env var not set")
+    key = os.environ.get("AZURE_SPEECH_KEY")
+    region = os.environ.get("AZURE_SPEECH_REGION")
+    if not key or not region:
+        sys.exit("AZURE_SPEECH_KEY / AZURE_SPEECH_REGION env var not set")
 
-    # SDK 없이 REST로 부른다(이 Mac에는 elevenlabs 패키지가 없다).
-    import urllib.request
     OUT_DIR.mkdir(exist_ok=True)
 
     made = 0
@@ -72,16 +110,8 @@ def main():
             continue
 
         print(f"[{num:02d}] {text}")
-        body = json.dumps({
-            "text": text, "model_id": MODEL_ID,
-            "voice_settings": {"stability": 0.5, "similarity_boost": 0.75, "style": 0.0,
-                               "use_speaker_boost": True, "speed": 1.0},
-        }).encode("utf-8")
-        req = urllib.request.Request(
-            f"https://api.elevenlabs.io/v1/text-to-speech/{VOICE_ID}?output_format=mp3_44100_128",
-            data=body, headers={"xi-api-key": api_key, "Content-Type": "application/json"})
-        with urllib.request.urlopen(req) as r:
-            mp3_path.write_bytes(r.read())
+        mp3_path.write_bytes(synthesize(text, key, region))
+        normalize_peak(mp3_path)
         made += 1
 
     n = write_manifest()
