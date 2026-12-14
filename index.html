@@ -272,6 +272,12 @@ body.doc .slide.center{display:block;}
 body.doc .fragment{opacity:1;transform:none;visibility:visible;animation:none;}
 body.doc .decknav,body.doc .progress-track{display:none;}
 
+/* ── UI 감춤 모드 (발표 집중) ─────────────────────────────────
+   상단 도구와 하단 이동 바를 숨기고 슬라이드 내용과 진행선만 남긴다.
+   H 키로 토글하고 Esc로 복귀한다. */
+body.clean .deckbar,body.clean .decknav{display:none;}
+body.clean .slide-container{top:0;bottom:0;}
+
 /* ── 반응형 ───────────────────────────────────────────────────
    터치 타깃 44px는 좁은 화면에서도 유지한다. */
 @media (max-width:700px){
@@ -408,6 +414,7 @@ body.doc .decknav,body.doc .progress-track{display:none;}
   <button type="button" id="modeBtn">Document mode</button>
   <button type="button" id="narrBtn">Narration on</button>
   <button type="button" id="sfxBtn">Sound effects on</button>
+  <button type="button" id="cleanBtn">Hide UI</button>
 </div>
 
 <!-- 랜드마크를 두지 않는다. 한 화면에 슬라이드 한 장뿐이고 컨트롤은 다섯 개라
@@ -431,7 +438,6 @@ body.doc .decknav,body.doc .progress-track{display:none;}
 
 <!-- 3 · Who I am -->
 <div class="slide">
-  <p class="eyebrow">Opening</p>
   <h2 class="deck-h2">Hunyong Kim</h2>
   <ul class="chips">
     <li class="chip">English teacher, and blind</li>
@@ -442,7 +448,6 @@ body.doc .decknav,body.doc .progress-track{display:none;}
 
 <!-- 4 · Small tools -->
 <div class="slide">
-  <p class="eyebrow">Opening</p>
   <h2 class="deck-h2">Small tools for teachers, all in vanilla HTML</h2>
   <ul>
     <li><a href="https://seats-arranger.vercel.app" target="_blank" rel="noopener">Seats Arranger</a>, a seating chart app for my classroom</li>
@@ -453,7 +458,6 @@ body.doc .decknav,body.doc .progress-track{display:none;}
 
 <!-- 5 · Start the review -->
 <div class="slide">
-  <p class="eyebrow">Start the review</p>
   <h2 class="deck-h2">My A11Y UX review skill</h2>
   <ul>
     <li>Reviews apps I don't have the code for</li>
@@ -468,7 +472,6 @@ body.doc .decknav,body.doc .progress-track{display:none;}
 
 <!-- 6 · How it grew -->
 <div class="slide">
-  <p class="eyebrow">Start the review</p>
   <h2 class="deck-h2">How this skill grew</h2>
   <ol>
     <li>About six months ago: simple notes on accessible, usable UI in my CLAUDE.md</li>
@@ -479,20 +482,17 @@ body.doc .decknav,body.doc .progress-track{display:none;}
 
 <!-- 7 · The charter -->
 <div class="slide">
-  <p class="eyebrow">Part 1 · ACCESSIBILITY.md</p>
   <h2 class="deck-h2">The charter: one rule, two problems, one principle</h2>
   <p>What works in the real world, not on the pages of WCAG</p>
 </div>
 
 <!-- 8 · One rule -->
 <div class="slide center">
-  <p class="eyebrow">One rule</p>
   <h2 class="huge-q"><strong>No ARIA is better than bad ARIA</strong></h2>
 </div>
 
 <!-- 9 · Two problems -->
 <div class="slide">
-  <p class="eyebrow">Part 1 · The charter</p>
   <h2 class="deck-h2">Two problems</h2>
   <div class="cards">
     <div class="card accent-blue">
@@ -510,7 +510,6 @@ body.doc .decknav,body.doc .progress-track{display:none;}
 
 <!-- 10 · One principle -->
 <div class="slide">
-  <p class="eyebrow">Part 1 · The charter</p>
   <h2 class="deck-h2">One principle: minimal</h2>
   <ul>
     <li>Claude can be a little... talkative</li>
@@ -522,7 +521,6 @@ body.doc .decknav,body.doc .progress-track{display:none;}
 
 <!-- 11 · Two skills -->
 <div class="slide">
-  <p class="eyebrow">Part 1</p>
   <h2 class="deck-h2">Two skills</h2>
   <div class="cards">
     <div class="card accent-green">
@@ -540,7 +538,6 @@ body.doc .decknav,body.doc .progress-track{display:none;}
 
 <!-- 12 · Live results -->
 <div class="slide center" id="slideLiveResults">
-  <p class="eyebrow">Part 1</p>
   <h2 class="deck-h2">What it found on the Luma page</h2>
   <p id="liveResultsLead">Live results, and what the fix would be</p>
   <div class="demo-results" id="demoResults" hidden></div>
@@ -548,7 +545,6 @@ body.doc .decknav,body.doc .progress-track{display:none;}
 
 <!-- 13 · Q&A break -->
 <div class="slide center">
-  <p class="eyebrow">Part 1</p>
   <h2 class="deck-h2">Q&amp;A break</h2>
   <p>Questions on the review results, or anything so far</p>
 </div>
@@ -562,7 +558,6 @@ body.doc .decknav,body.doc .progress-track{display:none;}
 
 <!-- 15 · Demo -->
 <div class="slide">
-  <p class="eyebrow">Part 2</p>
   <h2 class="deck-h2">Demo: from here to my place</h2>
   <ul>
     <li>The Chat tab: how to get home from here</li>
@@ -573,7 +568,6 @@ body.doc .decknav,body.doc .progress-track{display:none;}
 
 <!-- 16 · How it began -->
 <div class="slide">
-  <p class="eyebrow">Part 2</p>
   <h2 class="deck-h2">How Gildongmu began: phone numbers</h2>
   <ul>
     <li>For a blind person, the fastest way to find a place: call it</li>
@@ -584,7 +578,6 @@ body.doc .decknav,body.doc .progress-track{display:none;}
 
 <!-- 17 · 49 days -->
 <div class="slide">
-  <p class="eyebrow">Part 2</p>
   <h2 class="deck-h2"><em>Forty-nine days</em></h2>
   <ol>
     <li>June 12th: started as a web app</li>
@@ -601,7 +594,6 @@ body.doc .decknav,body.doc .progress-track{display:none;}
 
 <!-- 19 · Screen-reader-first -->
 <div class="slide">
-  <p class="eyebrow">Part 2</p>
   <h2 class="deck-h2">What makes it screen-reader-first</h2>
   <ul class="chips">
     <li class="chip">Zero images</li>
@@ -614,7 +606,6 @@ body.doc .decknav,body.doc .progress-track{display:none;}
 
 <!-- 20 · Zero images -->
 <div class="slide">
-  <p class="eyebrow">Screen-reader-first</p>
   <h2 class="deck-h2"><em>Zero images</em></h2>
   <ul>
     <li>For a screen reader user, every image costs a swipe</li>
@@ -625,7 +616,6 @@ body.doc .decknav,body.doc .progress-track{display:none;}
 
 <!-- 21 · Open data -->
 <div class="slide">
-  <p class="eyebrow">Screen-reader-first</p>
   <h2 class="deck-h2">Open data</h2>
   <ul>
     <li>Seoul's list of audible pedestrian signals</li>
@@ -638,7 +628,6 @@ body.doc .decknav,body.doc .progress-track{display:none;}
 
 <!-- 22 · Chat tab -->
 <div class="slide">
-  <p class="eyebrow">Screen-reader-first</p>
   <h2 class="deck-h2">The Chat tab</h2>
   <ul>
     <li>On the street, every step costs you</li>
@@ -650,7 +639,6 @@ body.doc .decknav,body.doc .progress-track{display:none;}
 
 <!-- 23 · Every mode -->
 <div class="slide">
-  <p class="eyebrow">Screen-reader-first</p>
   <h2 class="deck-h2">Every mode, linked</h2>
   <div class="cards">
     <div class="card accent-blue">
@@ -673,13 +661,11 @@ body.doc .decknav,body.doc .progress-track{display:none;}
 
 <!-- 24 · Stroll -->
 <div class="slide center">
-  <p class="eyebrow">Screen-reader-first</p>
   <h2 class="huge-q">Stroll: a walk with no destination</h2>
 </div>
 
 <!-- 25 · 1, 2, 3 -->
 <div class="slide">
-  <p class="eyebrow">Gildongmu 1, 2, 3</p>
   <h2 class="deck-h2">Before your trip, during it, and when there's no trip at all</h2>
   <div class="cards">
     <div class="card accent-blue">
@@ -709,7 +695,6 @@ body.doc .decknav,body.doc .progress-track{display:none;}
 
 <!-- 27 · Thank you -->
 <div class="slide">
-  <p class="eyebrow">Closing</p>
   <h2 class="deck-h2">Thank you, and your questions</h2>
   <div class="cards">
     <div class="card qr-card accent-blue">
@@ -742,11 +727,12 @@ body.doc .decknav,body.doc .progress-track{display:none;}
   var TOTAL = slides.length;
   var cur = -1;
   var fragIndex = 0;
-  var sfxOn = true, narrOn = true, docMode = false;
+  var sfxOn = true, narrOn = true, docMode = false, cleanMode = false;
 
   var modeBtn = document.getElementById('modeBtn');
   var narrBtn = document.getElementById('narrBtn');
   var sfxBtn  = document.getElementById('sfxBtn');
+  var cleanBtn = document.getElementById('cleanBtn');
   var prevBtn = document.getElementById('prevBtn');
   var nextBtn = document.getElementById('nextBtn');
   var pageSpin = document.getElementById('pageSpin');
@@ -1007,6 +993,8 @@ body.doc .decknav,body.doc .progress-track{display:none;}
       case 'ArrowLeft': case 'PageUp': case 'Backspace': e.preventDefault(); retreat(); break;
       case 'Home': e.preventDefault(); go(0); break;
       case 'End': e.preventDefault(); go(TOTAL - 1, {revealAll:true}); break;
+      case 'h': case 'H': e.preventDefault(); setClean(!cleanMode, {announce:true}); break;
+      case 'Escape': if (cleanMode){ e.preventDefault(); setClean(false, {announce:true}); } break;
     }
   });
 
@@ -1026,9 +1014,26 @@ body.doc .decknav,body.doc .progress-track{display:none;}
     if (dx < 0) advance(); else retreat();
   }, {passive:true});
 
-  /* ── 문서 모드 ────────────────────────────────────────────── */
+  /* ── 문서 모드 · UI 감춤 모드 ─────────────────────────────── */
+  function setClean(on, opts){
+    if (on && docMode) return;
+    cleanMode = !!on;
+    document.body.classList.toggle('clean', cleanMode);
+    if (cleanMode && cur >= 0){
+      var t = slides[cur].firstElementChild || slides[cur];
+      t.setAttribute('tabindex', '-1');
+      try{ t.focus({preventScroll:true}); }catch(e){}
+    }
+    if (opts && opts.announce){
+      announce(cleanMode ? 'Controls hidden. Press H or Escape to show controls.'
+                         : 'Controls shown.');
+    }
+  }
+  cleanBtn.addEventListener('click', function(){ setClean(true, {announce:true}); });
+
   function setMode(on, opts){
     docMode = on;
+    if (on && cleanMode) setClean(false);
     document.body.classList.toggle('doc', on);
     modeBtn.textContent = on ? 'Presentation mode' : 'Document mode';
     try{ localStorage.setItem('deckDocMode', on ? '1' : '0'); }catch(e){}

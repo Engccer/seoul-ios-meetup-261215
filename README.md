@@ -5,7 +5,7 @@ Slides for Hunyong Kim's talk at the Seoul iOS Meetup (Dev Korea), December 15, 
 - Slides: https://engccer.github.io/seoul-ios-meetup-261215/
 - Gildongmu source code: https://github.com/Engccer/gildongmu
 
-Use the Right and Left arrow keys (or Page Down and Page Up) to move through the slides. "Document mode" shows every slide on one page.
+Use the Right and Left arrow keys (or Page Down and Page Up) to move through the slides. Press `H` (or click "Hide UI") to hide the top and bottom controls during presentation, and press `H` or `Esc` to show them again. "Document mode" shows every slide on one page.
 
 ## Live Luma Review Launcher (Presenter Only)
 
