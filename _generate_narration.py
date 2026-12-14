@@ -1,25 +1,18 @@
-"""슬라이드 내레이션 생성. Azure AI Speech REST API, ko-KR-HyunsuMultilingualNeural 음성(영어 발화).
+"""슬라이드 내레이션 생성. Gemini 3.8 Flash TTS (Interactions API REST), Zephyr 음성.
 
-환경 변수 AZURE_SPEECH_KEY와 AZURE_SPEECH_REGION(koreacentral)이 필요하다.
-Azure 원본은 정점이 -5 ~ -7 dB라 스크린 리더 음성에 묻힌다. 받은 뒤 ffmpeg로 정점을
--1 dB에 맞춘다(ffmpeg가 PATH에 있어야 한다).
+환경 변수 GEMINI_API_KEY가 필요하다.
+표준 라이브러리로 Gemini Interactions API를 직접 호출해 오디오를 받은 뒤,
+ffmpeg로 MP3(192k) 변환과 정점 음량(-1.0 dB) 보정을 함께 수행한다.
 
 내레이션은 슬라이드 제목과 한 줄 키워드까지만 담는다. 본문은 스크린 리더가 읽으므로
 같은 내용을 다시 읽으면 중복이 된다.
 
-영어 강연이라 문안은 영어 그대로 적는다. 다국어 음성이므로 SSML의
-<lang xml:lang='en-US'>로 영어 발음을 지정한다.
-
-문안이 너무 짧으면 전환 신호로 알아듣기 어렵다. 제목이 짧은 장은 키워드 한 줄을 붙여
-2초 이상으로 만든다.
-
     python _generate_narration.py            # 없는 것만 생성
     python _generate_narration.py --force    # 전부 다시 생성
 
-생성 후 기준선(.narration-manifest.json)을 자동으로 갱신한다. 이 파일이 있어야
-검증 스크립트가 "문안을 고쳐 놓고 다시 뽑지 않은 트랙"을 잡아낸다. 파일 시각으로는
-판별되지 않는다. 스크립트를 한 줄만 고쳐도 모든 트랙이 오래된 것으로 보이기 때문이다.
+생성 후 기준선(.narration-manifest.json)을 자동으로 갱신한다.
 """
+import base64
 import hashlib
 import json
 import os
@@ -27,12 +20,13 @@ import re
 import subprocess
 import sys
 import urllib.request
+import wave
 from pathlib import Path
-from xml.sax.saxutils import escape
 
-VOICE = "ko-KR-HyunsuMultilingualNeural"  # 다국어 음성. SSML <lang>으로 영어 발화
-LANG = "en-US"
-OUTPUT_FORMAT = "audio-48khz-192kbitrate-mono-mp3"
+MODEL = "gemini-3.8-flash-tts"
+VOICE = "Zephyr"
+STYLE = "Clear, calm, natural tech conference slide cue"
+INTERACTIONS_URL = "https://generativelanguage.googleapis.com/v1beta/interactions"
 PEAK_DB = -1.0
 OUT_DIR = Path(__file__).parent / "narration"
 MANIFEST = OUT_DIR / ".narration-manifest.json"
@@ -63,42 +57,72 @@ def write_manifest():
     return len(data)
 
 
-def synthesize(text, key, region):
-    ssml = (
-        "<speak version='1.0' xmlns='http://www.w3.org/2001/10/synthesis' xml:lang='ko-KR'>"
-        f"<voice name='{VOICE}'><lang xml:lang='{LANG}'>{escape(text)}</lang></voice></speak>"
-    )
+def synthesize(text, api_key):
+    body = {
+        "model": MODEL,
+        "input": [
+            {
+                "type": "user_input",
+                "content": [
+                    {
+                        "type": "text",
+                        "text": text,
+                        "annotations": [
+                            {"type": "speech_metadata", "style": STYLE}
+                        ],
+                    }
+                ],
+            }
+        ],
+        "response_format": {"type": "audio"},
+        "generation_config": {"speech_config": [{"voice": VOICE}]},
+    }
     req = urllib.request.Request(
-        f"https://{region}.tts.speech.microsoft.com/cognitiveservices/v1",
-        data=ssml.encode("utf-8"),
-        headers={"Ocp-Apim-Subscription-Key": key, "Content-Type": "application/ssml+xml",
-                 "X-Microsoft-OutputFormat": OUTPUT_FORMAT, "User-Agent": "generate-narration"})
-    with urllib.request.urlopen(req, timeout=60) as r:
-        audio = r.read()
-    if not audio:
-        sys.exit("빈 오디오가 돌아왔다")
-    return audio
+        INTERACTIONS_URL,
+        data=json.dumps(body).encode("utf-8"),
+        headers={"x-goog-api-key": api_key, "Content-Type": "application/json"},
+    )
+    with urllib.request.urlopen(req, timeout=120) as r:
+        result = json.load(r)
+
+    for step in reversed(result.get("steps", [])):
+        for block in reversed(step.get("content", [])):
+            if block.get("type") == "audio" and block.get("data"):
+                return base64.b64decode(block["data"])
+    sys.exit("응답에 오디오 블록이 없다")
 
 
-def normalize_peak(path):
-    """정점 음량을 PEAK_DB로 맞춘다. 파형 전체에 같은 값을 더하므로 말투는 그대로다."""
-    log = subprocess.run(["ffmpeg", "-i", str(path), "-af", "volumedetect", "-f", "null", "-"],
-                         capture_output=True, text=True, encoding="utf-8", errors="replace",
-                         check=True).stderr
+def save_wav(audio_bytes, wav_path):
+    if audio_bytes[:4] == b"RIFF":
+        wav_path.write_bytes(audio_bytes)
+        return
+    with wave.open(str(wav_path), "wb") as wf:
+        wf.setnchannels(1)
+        wf.setsampwidth(2)
+        wf.setframerate(24000)
+        wf.writeframes(audio_bytes)
+
+
+def wav_to_normalized_mp3(wav_path, mp3_path):
+    """WAV를 정점 PEAK_DB로 맞춘 MP3(192k)로 저장한다."""
+    log = subprocess.run(
+        ["ffmpeg", "-i", str(wav_path), "-af", "volumedetect", "-f", "null", "-"],
+        capture_output=True, text=True, encoding="utf-8", errors="replace", check=True,
+    ).stderr
     gain = PEAK_DB - float(re.search(r"max_volume:\s*([-\d.]+)", log).group(1))
-    tmp = path.with_suffix(".tmp.mp3")
-    subprocess.run(["ffmpeg", "-y", "-v", "error", "-i", str(path), "-af", f"volume={gain:.1f}dB",
-                    "-b:a", "192k", str(tmp)], check=True)
-    tmp.replace(path)
+    subprocess.run(
+        ["ffmpeg", "-y", "-v", "error", "-i", str(wav_path),
+         "-af", f"volume={gain:.1f}dB", "-b:a", "192k", str(mp3_path)],
+        check=True,
+    )
 
 
 def main():
     force = "--force" in sys.argv
 
-    key = os.environ.get("AZURE_SPEECH_KEY")
-    region = os.environ.get("AZURE_SPEECH_REGION")
-    if not key or not region:
-        sys.exit("AZURE_SPEECH_KEY / AZURE_SPEECH_REGION env var not set")
+    api_key = os.environ.get("GEMINI_API_KEY")
+    if not api_key:
+        sys.exit("GEMINI_API_KEY env var not set")
 
     OUT_DIR.mkdir(exist_ok=True)
 
@@ -110,8 +134,14 @@ def main():
             continue
 
         print(f"[{num:02d}] {text}")
-        mp3_path.write_bytes(synthesize(text, key, region))
-        normalize_peak(mp3_path)
+        audio_bytes = synthesize(text, api_key)
+        tmp_wav = mp3_path.with_suffix(".tmp.wav")
+        try:
+            save_wav(audio_bytes, tmp_wav)
+            wav_to_normalized_mp3(tmp_wav, mp3_path)
+        finally:
+            if tmp_wav.exists():
+                tmp_wav.unlink()
         made += 1
 
     n = write_manifest()
