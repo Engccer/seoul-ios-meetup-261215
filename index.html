@@ -751,9 +751,19 @@ body.clean .slide-container{top:0;bottom:0;}
   var NARRATED = [1,  2,  7,  13,  14,  19,  26,  27];
 
   function pad2(n){ return (n < 10 ? '0' : '') + n; }
+  var announceTimer = null, announceClearTimer = null;
   function announce(msg){
+    if (announceTimer){ clearTimeout(announceTimer); announceTimer = null; }
+    if (announceClearTimer){ clearTimeout(announceClearTimer); announceClearTimer = null; }
     status.textContent = '';
-    setTimeout(function(){ status.textContent = msg; }, 60);
+    announceTimer = setTimeout(function(){
+      announceTimer = null;
+      status.textContent = msg;
+      announceClearTimer = setTimeout(function(){
+        announceClearTimer = null;
+        status.textContent = '';
+      }, 10000);
+    }, 60);
   }
 
   /* ── 오디오 ───────────────────────────────────────────────
