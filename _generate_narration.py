@@ -31,13 +31,13 @@ MANIFEST = OUT_DIR / ".narration-manifest.json"
 # index.html의 NARRATED 배열, .deck-check.json의 narration과 같은 번호를 유지한다.
 NARRATIONS = {
     1: "Designing for VoiceOver First. Seoul iOS Meetup.",
-    5: "Part one. How it started.",
-    9: "Part two. No ARIA is better than bad ARIA.",
-    12: "Part three. Two skills.",
-    14: "Part four. Screen-reader-first design in Gildongmu.",
-    19: "Stroll. A walk with no destination.",
-    22: "Closing. Two things to take home tonight.",
-    23: "Thank you, and your questions.",
+    2: "Part one. My accessibility story.",
+    7: "The charter. One rule, two problems, one principle.",
+    13: "Q and A break. Questions on anything so far.",
+    14: "Part two. Gildongmu.",
+    19: "What makes it screen-reader-first.",
+    26: "Closing. Two things to take home tonight.",
+    27: "Thank you, and your questions.",
 }
 
 

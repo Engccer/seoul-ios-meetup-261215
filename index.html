@@ -320,27 +320,38 @@ body.doc .decknav,body.doc .progress-track{display:none;}
   <p class="byline">Seoul iOS Meetup · Dev Korea · Tuesday, December 15, 2026</p>
 </div>
 
-<!-- 2 · Who I am -->
+<!-- 2 · Part 1 -->
+<div class="slide">
+  <p class="eyebrow">Part 1</p>
+  <h2 class="deck-h2">My accessibility story</h2>
+</div>
+
+<!-- 3 · Who I am -->
 <div class="slide">
   <p class="eyebrow">Opening</p>
   <h2 class="deck-h2">Hunyong Kim</h2>
   <ul class="chips">
     <li class="chip">English teacher, and blind</li>
     <li class="chip">Not a developer</li>
-    <li class="chip">Never written a line of code until last year, with Claude Code</li>
+    <li class="chip">Never written a line of code until August last year</li>
   </ul>
 </div>
 
-<!-- 3 · Gildongmu -->
+<!-- 4 · Small tools -->
 <div class="slide">
-  <h2 class="sr-only">Gildongmu</h2>
-  <p class="huge-q">Gildongmu: a navigation iOS app<br>designed by and for screen reader users</p>
+  <p class="eyebrow">Opening</p>
+  <h2 class="deck-h2">Small tools for teachers, all in vanilla HTML</h2>
+  <ul>
+    <li>Seats Arranger, a seating chart app for my classroom</li>
+    <li>PickMe, a random student picker I still use every day</li>
+    <li>Games for my English classes: Word Bomb, Grammar Potion Lab, Story Detective</li>
+  </ul>
 </div>
 
-<!-- 4 · Live review -->
+<!-- 5 · Start the review -->
 <div class="slide">
-  <p class="eyebrow">Before the talk</p>
-  <h2 class="deck-h2">The A11Y UX review skill, live</h2>
+  <p class="eyebrow">Start the review</p>
+  <h2 class="deck-h2">My A11Y UX review skill</h2>
   <ul>
     <li>Reviews apps I don't have the code for</li>
     <li>Today: the Luma page you used to sign up for this meetup</li>
@@ -348,87 +359,64 @@ body.doc .decknav,body.doc .progress-track{display:none;}
   </ul>
 </div>
 
-<!-- 5 · Before Gildongmu -->
+<!-- 6 · How it grew -->
 <div class="slide">
-  <p class="eyebrow">Part 1</p>
-  <h2 class="deck-h2">How it started</h2>
-  <p>Small web apps built with AI, games for my English classes</p>
-  <ul class="chips">
-    <li class="chip">Word Bomb, a vocabulary game</li>
-    <li class="chip">Grammar Potion Lab</li>
-    <li class="chip">Story Detective</li>
-  </ul>
-</div>
-
-<!-- 6 · 49 days -->
-<div class="slide">
-  <p class="eyebrow">Part 1</p>
-  <h2 class="deck-h2">Forty-nine days</h2>
+  <p class="eyebrow">Start the review</p>
+  <h2 class="deck-h2">How this skill grew</h2>
   <ol>
-    <li class="fragment">June 12: started building it, as a web app</li>
-    <li class="fragment">July, Yeouido: my own app failed me</li>
-    <li class="fragment">That night: switched to native iOS</li>
-    <li class="fragment">End of July: Gildongmu on the App Store</li>
+    <li class="fragment">About six months ago: simple notes on accessible, usable UI in my CLAUDE.md</li>
+    <li class="fragment">Two months later: a charter, ACCESSIBILITY.md, in every coding session</li>
+    <li class="fragment">The last few weeks: the charter became two skills</li>
   </ol>
 </div>
 
-<!-- 7 · Native -->
+<!-- 7 · The charter -->
 <div class="slide">
-  <h2 class="sr-only">So it has to be native</h2>
-  <p class="big-quote">A navigation app lives outside, in your hand, on the street. So it has to be native.</p>
+  <p class="eyebrow">Part 1 · ACCESSIBILITY.md</p>
+  <h2 class="deck-h2">The charter: one rule, two problems, one principle</h2>
+  <p>What works in the real world, not on the pages of WCAG</p>
 </div>
 
-<!-- 8 · Phone numbers -->
+<!-- 8 · One rule -->
 <div class="slide">
-  <p class="eyebrow">Part 1</p>
-  <h2 class="deck-h2">Why Gildongmu looks the way it does</h2>
-  <ul>
-    <li>For a blind person, the fastest way to find a place: call it</li>
-    <li class="fragment">Kakao Map and Naver Map: phone numbers and addresses</li>
-    <li class="fragment">Seoul Open Data Plaza: public data</li>
-  </ul>
-</div>
-
-<!-- 9 · Charter -->
-<div class="slide">
-  <p class="eyebrow">Part 2 · My accessibility charter: ACCESSIBILITY.md</p>
+  <p class="eyebrow">One rule</p>
   <h2 class="sr-only">No ARIA is better than bad ARIA</h2>
   <p class="huge-q">No ARIA is better than bad ARIA</p>
 </div>
 
-<!-- 10 · Two problems -->
+<!-- 9 · Two problems -->
 <div class="slide">
-  <p class="eyebrow">Part 2</p>
-  <h2 class="deck-h2">Two problems stood out</h2>
+  <p class="eyebrow">Two problems</p>
+  <h2 class="deck-h2">Two problems</h2>
   <div class="cards">
     <div class="card accent-blue fragment">
       <p class="card-num">Problem one</p>
       <h3>Too many landmarks</h3>
-      <p>Banner, navigation, complementary, article: three lines of text, read like a hundred-line page</p>
+      <p>Banner, navigation, complementary, article: three lines of text on screen, read like a hundred-line page</p>
     </div>
     <div class="card accent-coral fragment">
       <p class="card-num">Problem two</p>
-      <h3>One line, split into pieces</h3>
-      <p>Gildongmu's chat tab: one sentence, three to five swipes</p>
+      <h3>iOS quirks</h3>
+      <p>One sentence split into pieces: three, four, even five swipes for one line</p>
     </div>
   </div>
 </div>
 
-<!-- 11 · Minimal -->
+<!-- 10 · One principle -->
 <div class="slide">
-  <p class="eyebrow">Part 2</p>
-  <h2 class="deck-h2">The minimal principle</h2>
+  <p class="eyebrow">Part 1 · The charter</p>
+  <h2 class="deck-h2">One principle: minimal</h2>
   <ul>
-    <li>Started in my CLAUDE.md, for everything I do</li>
-    <li>Later moved into ACCESSIBILITY.md</li>
-    <li class="fragment">Claude can be a little... talkative</li>
+    <li>Claude can be a little... talkative</li>
+    <li class="fragment">Too many things on the screen, too many long lines</li>
     <li class="fragment">Not just an accessibility problem: a UX problem</li>
+    <li class="fragment">Fewer AI quirks</li>
   </ul>
 </div>
 
-<!-- 12 · Two skills -->
+<!-- 11 · Two skills -->
 <div class="slide">
-  <p class="eyebrow">Part 3</p>
+  <p class="eyebrow">Part 1</p>
   <h2 class="deck-h2">Two skills</h2>
   <div class="cards">
     <div class="card accent-green">
@@ -444,101 +432,147 @@ body.doc .decknav,body.doc .progress-track{display:none;}
   </div>
 </div>
 
-<!-- 13 · Live results -->
+<!-- 12 · Live results -->
 <div class="slide">
-  <p class="eyebrow">Part 3</p>
+  <p class="eyebrow">Part 1</p>
   <h2 class="deck-h2">What it found on the Luma page</h2>
   <p>Live results, and what the fix would be</p>
 </div>
 
-<!-- 14 · Section 6 opener -->
+<!-- 13 · Q&A break -->
 <div class="slide">
-  <p class="eyebrow">Part 4</p>
-  <h2 class="deck-h2">Screen-reader-first design in Gildongmu</h2>
-  <ul class="chips">
-    <li class="chip">Before your trip</li>
-    <li class="chip">During your trip</li>
-    <li class="chip">When there's no trip at all</li>
-  </ul>
+  <p class="eyebrow">Part 1</p>
+  <h2 class="deck-h2">Q&amp;A break</h2>
+  <p>Questions on the review results, or anything so far</p>
 </div>
 
-<!-- 15 · Text route previews -->
+<!-- 14 · Part 2 -->
 <div class="slide">
-  <p class="eyebrow">Before your trip</p>
-  <h2 class="deck-h2">Text route previews</h2>
+  <p class="eyebrow">Part 2</p>
+  <h2 class="deck-h2">Gildongmu</h2>
+  <p class="huge-q">Actually, I haven't even started yet.</p>
+</div>
+
+<!-- 15 · Demo -->
+<div class="slide">
+  <p class="eyebrow">Part 2</p>
+  <h2 class="deck-h2">Demo: from here to my place</h2>
   <ul>
-    <li>Zero images: every image costs a swipe</li>
-    <li class="fragment">A clear text preview, before you even leave home</li>
-    <li class="fragment">Badly written API text, polished until users understand it clearly</li>
+    <li>The Chat tab: how to get home from here</li>
+    <li>The whole route, step by step</li>
+    <li>Start the guidance right from the chat answer</li>
   </ul>
 </div>
 
-<!-- 16 · Chat tab -->
+<!-- 16 · How it began -->
 <div class="slide">
-  <p class="eyebrow">Before your trip</p>
-  <h2 class="deck-h2">The Chat tab</h2>
+  <p class="eyebrow">Part 2</p>
+  <h2 class="deck-h2">How Gildongmu began: phone numbers</h2>
   <ul>
-    <li>First plan: a text field, a search button, and the results</li>
-    <li class="fragment">On the street, every step costs you</li>
-    <li class="fragment">One swipe, one paragraph</li>
-    <li class="fragment">GPT 6.1 Terra: short, accurate, and dense</li>
+    <li>For a blind person, the fastest way to find a place: call it</li>
+    <li class="fragment">Kakao Map and Naver Map for the numbers</li>
+    <li class="fragment">Public data from Seoul Open Data Plaza</li>
   </ul>
 </div>
 
-<!-- 17 · Multi-modal -->
+<!-- 17 · 49 days -->
 <div class="slide">
-  <p class="eyebrow">During your trip</p>
-  <h2 class="deck-h2">Multi-modal guidance</h2>
-  <ul>
-    <li>Walking first: a taxi or the subway takes you somewhere, but your feet don't</li>
-    <li class="fragment">Car: follow the route, make sure the driver's taking me the right way</li>
-    <li class="fragment">Transit: the real headache</li>
-    <li class="fragment">TMAP, Kakao Map, and ODsay for public transit</li>
-  </ul>
-</div>
-
-<!-- 18 · Whole trip -->
-<div class="slide">
-  <p class="eyebrow">During your trip · Gildongmu 2</p>
-  <h2 class="deck-h2">One screen covers the whole trip</h2>
+  <p class="eyebrow">Part 2</p>
+  <h2 class="deck-h2">Forty-nine days</h2>
   <ol>
-    <li class="fragment">A taxi to the station</li>
-    <li class="fragment">The subway</li>
-    <li class="fragment">A walk to the door</li>
+    <li class="fragment">June 12th: started as a web app</li>
+    <li class="fragment">July, Yeouido: my own app failed me</li>
+    <li class="fragment">That night: switched to native iOS</li>
+    <li class="fragment">End of July: Gildongmu on the App Store</li>
   </ol>
 </div>
 
-<!-- 19 · Stroll -->
+<!-- 18 · Native -->
 <div class="slide">
-  <p class="eyebrow">When there's no trip at all</p>
+  <h2 class="sr-only">So it has to be native</h2>
+  <p class="big-quote">A navigation app lives outside, in your hand, on the street. So it has to be native.</p>
+</div>
+
+<!-- 19 · Screen-reader-first -->
+<div class="slide">
+  <p class="eyebrow">Part 2</p>
+  <h2 class="deck-h2">What makes it screen-reader-first</h2>
+  <ul class="chips">
+    <li class="chip">Zero images</li>
+    <li class="chip">Open data</li>
+    <li class="chip">The Chat tab</li>
+    <li class="chip">Every mode, linked</li>
+    <li class="chip">Stroll</li>
+  </ul>
+</div>
+
+<!-- 20 · Zero images -->
+<div class="slide">
+  <p class="eyebrow">Screen-reader-first</p>
+  <h2 class="deck-h2">Zero images</h2>
+  <ul>
+    <li>For a screen reader user, every image costs a swipe</li>
+    <li class="fragment">Instead of a map, a clear text preview of the route, before you even leave home</li>
+    <li class="fragment">Information from the big commercial map APIs, in plain text</li>
+  </ul>
+</div>
+
+<!-- 21 · Open data -->
+<div class="slide">
+  <p class="eyebrow">Screen-reader-first</p>
+  <h2 class="deck-h2">Open data</h2>
+  <ul>
+    <li class="fragment">Seoul's list of audible pedestrian signals</li>
+    <li class="fragment">In subway stations: elevators and escalators in words, and the closest car and door</li>
+    <li class="fragment">The Korea Tourism Organization's barrier-free data</li>
+    <li class="fragment">Real-time bus and subway arrivals</li>
+  </ul>
+  <p class="fragment">The identity of Gildongmu</p>
+</div>
+
+<!-- 22 · Chat tab -->
+<div class="slide">
+  <p class="eyebrow">Screen-reader-first</p>
+  <h2 class="deck-h2">The Chat tab</h2>
+  <ul>
+    <li>On the street, every step costs you</li>
+    <li class="fragment">Answers short, accurate, and dense</li>
+    <li class="fragment">One swipe, one paragraph</li>
+    <li class="fragment">From Gemini to GPT 6.1 Terra</li>
+  </ul>
+</div>
+
+<!-- 23 · Every mode -->
+<div class="slide">
+  <p class="eyebrow">Screen-reader-first</p>
+  <h2 class="deck-h2">Every mode, linked</h2>
+  <ol>
+    <li class="fragment">A disability call taxi to the station</li>
+    <li class="fragment">The subway</li>
+    <li class="fragment">A walk to the door</li>
+  </ol>
+  <p class="fragment">Gildongmu 2: all of it on one screen</p>
+</div>
+
+<!-- 24 · Stroll -->
+<div class="slide">
+  <p class="eyebrow">Screen-reader-first</p>
   <h2 class="sr-only">Stroll</h2>
   <p class="huge-q">Stroll: a walk with no destination</p>
 </div>
 
-<!-- 20 · What Stroll says -->
-<div class="slide">
-  <p class="eyebrow">When there's no trip at all</p>
-  <h2 class="deck-h2">What Stroll says while you walk</h2>
-  <ul class="chips">
-    <li class="chip fragment">"Crosswalk ahead, with audible pedestrian signal."</li>
-    <li class="chip fragment">"Alley on your right."</li>
-    <li class="chip fragment">"T-intersection ahead."</li>
-  </ul>
-  <p class="fragment">Ask by voice: "Where's the nearest pharmacy?"</p>
-</div>
-
-<!-- 21 · 1, 2, 3 -->
+<!-- 25 · 1, 2, 3 -->
 <div class="slide">
   <p class="eyebrow">Gildongmu 1, 2, 3</p>
   <h2 class="deck-h2">Before your trip, during it, and when there's no trip at all</h2>
   <ol>
     <li>Gildongmu 1: walking guidance</li>
     <li>Gildongmu 2: every mode, door to door</li>
-    <li>Gildongmu 3: Stroll, a walk with no destination</li>
+    <li>Gildongmu 3: begins with Stroll</li>
   </ol>
 </div>
 
-<!-- 22 · Take home -->
+<!-- 26 · Take home -->
 <div class="slide">
   <p class="eyebrow">Closing</p>
   <h2 class="deck-h2">Two things to take home tonight</h2>
@@ -548,7 +582,7 @@ body.doc .decknav,body.doc .progress-track{display:none;}
   </ol>
 </div>
 
-<!-- 23 · Thank you -->
+<!-- 27 · Thank you -->
 <div class="slide">
   <p class="eyebrow">Closing</p>
   <h2 class="deck-h2">Thank you, and your questions</h2>
@@ -594,7 +628,7 @@ body.doc .decknav,body.doc .progress-track{display:none;}
 
   /* 내레이션이 있는 장(1부터 센다). 발표자 큐로만 쓰므로 구조가 바뀌는 자리만 둔다.
      _generate_narration.py의 키, .deck-check.json의 narration과 같은 값이다. */
-  var NARRATED = [1, 5, 9, 12, 14, 19, 22, 23];
+  var NARRATED = [1,  2,  7,  13,  14,  19,  26,  27];
 
   function pad2(n){ return (n < 10 ? '0' : '') + n; }
   function announce(msg){
