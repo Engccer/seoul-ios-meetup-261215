@@ -15,5 +15,5 @@ To start the live A11Y UX review directly from Slide 5 and display the findings 
 python3 demo_runner.py
 ```
 
-Then open `http://127.0.0.1:8765/` in your browser. The launcher controls appear only on `localhost` and stay hidden on the public GitHub Pages site.
+It automatically opens `http://127.0.0.1:8765/` in your default browser (pass `--no-browser` to skip). The launcher controls appear only on `localhost` and stay hidden on the public GitHub Pages site.
 

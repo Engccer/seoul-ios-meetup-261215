@@ -21,6 +21,7 @@ import shutil
 import subprocess
 import threading
 import time
+import webbrowser
 from http import HTTPStatus
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -266,6 +267,7 @@ def main() -> None:
     parser.add_argument("--url", default=DEFAULT_URL, help="Target URL to review")
     parser.add_argument("--model", default=None, help="Optional Claude model override")
     parser.add_argument("--fresh", action="store_true", help="Ignore cached review-result.json on start")
+    parser.add_argument("--no-browser", action="store_true", help="Do not open the browser automatically")
     args = parser.parse_args()
 
     review_state["url"] = args.url
@@ -273,9 +275,12 @@ def main() -> None:
         load_cached_result(args.url)
 
     server = ThreadingHTTPServer((args.host, args.port), make_handler(args.url, args.model))
-    print(f"Deck + Live Review Launcher ready: http://{args.host}:{args.port}/")
+    deck_url = f"http://{args.host}:{args.port}/"
+    print(f"Deck + Live Review Launcher ready: {deck_url}")
     print(f"Target URL: {args.url}")
     print("Press Ctrl+C to stop.")
+    if not args.no_browser:
+        threading.Timer(0.4, webbrowser.open, args=(deck_url,)).start()
     try:
         server.serve_forever()
     except KeyboardInterrupt:
